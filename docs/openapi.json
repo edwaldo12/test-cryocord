@@ -1,0 +1,1284 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CRM ERPNext Integration",
+    "description": "\nCustom CRM that integrates with **ERPNext** as the accounting backend.\n\nPipeline: **Lead \u2192 Contract \u2192 E-signature \u2192 ERPNext Sales Invoice \u2192 Payment**.\n\nThe CRM owns leads, contracts and the pipeline; ERPNext owns invoices and\naccounting. Invoice creation runs through a transactional outbox + worker with\nretries, idempotency and reconciliation.\n",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/leads": {
+      "get": {
+        "tags": [
+          "leads"
+        ],
+        "summary": "List Leads",
+        "operationId": "list_leads_leads_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LeadResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Leads Leads Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "leads"
+        ],
+        "summary": "Create Lead",
+        "operationId": "create_lead_leads_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/leads/{lead_id}": {
+      "get": {
+        "tags": [
+          "leads"
+        ],
+        "summary": "Get Lead",
+        "operationId": "get_lead_leads__lead_id__get",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Lead Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/leads/{lead_id}/stage": {
+      "patch": {
+        "tags": [
+          "leads"
+        ],
+        "summary": "Update Stage",
+        "operationId": "update_stage_leads__lead_id__stage_patch",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Lead Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadStageUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts": {
+      "get": {
+        "tags": [
+          "contracts"
+        ],
+        "summary": "List Contracts",
+        "operationId": "list_contracts_contracts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContractResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Contracts Contracts Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "contracts"
+        ],
+        "summary": "Create Contract",
+        "operationId": "create_contract_contracts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContractCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts/{contract_id}": {
+      "get": {
+        "tags": [
+          "contracts"
+        ],
+        "summary": "Get Contract",
+        "operationId": "get_contract_contracts__contract_id__get",
+        "parameters": [
+          {
+            "name": "contract_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Contract Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts/{contract_id}/sign": {
+      "post": {
+        "tags": [
+          "contracts"
+        ],
+        "summary": "Sign Contract",
+        "description": "Manual signing (e-signature Option A). Triggers ERPNext invoice creation.",
+        "operationId": "sign_contract_contracts__contract_id__sign_post",
+        "parameters": [
+          {
+            "name": "contract_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Contract Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts/{contract_id}/send-for-signature": {
+      "post": {
+        "tags": [
+          "contracts"
+        ],
+        "summary": "Send For Signature",
+        "description": "Mock e-signature provider sandbox: dispatch the contract and (by default)\nreceive the signed callback.",
+        "operationId": "send_for_signature_contracts__contract_id__send_for_signature_post",
+        "parameters": [
+          {
+            "name": "contract_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Contract Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendForSignatureResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts/{contract_id}/create-payment": {
+      "post": {
+        "tags": [
+          "contracts"
+        ],
+        "summary": "Create Payment",
+        "description": "Mock payment gateway sandbox: create a payment intent and (by default)\nreceive the paid callback.",
+        "operationId": "create_payment_contracts__contract_id__create_payment_post",
+        "parameters": [
+          {
+            "name": "contract_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Contract Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePaymentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/contracts/{contract_id}/retry-invoice": {
+      "post": {
+        "tags": [
+          "contracts"
+        ],
+        "summary": "Retry Invoice",
+        "description": "Re-arm a FAILED ERPNext invoice job for another attempt.",
+        "operationId": "retry_invoice_contracts__contract_id__retry_invoice_post",
+        "parameters": [
+          {
+            "name": "contract_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Contract Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks/esignature": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Esignature Webhook",
+        "description": "E-signature provider callback (Option B). Idempotent on provider_event_id;\na SIGNED event triggers ERPNext invoice creation exactly once.",
+        "operationId": "esignature_webhook_webhooks_esignature_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EsignatureWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/webhooks/payment": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Payment Webhook",
+        "description": "Payment gateway callback. Idempotent; updates payment state only and never\ncreates another invoice.",
+        "operationId": "payment_webhook_webhooks_payment_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/reconcile": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Reconcile",
+        "description": "Reconcile CRM state against ERPNext (recover lost invoice responses, sync\npayments, re-queue failed jobs).",
+        "operationId": "reconcile_admin_reconcile_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconcileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/process-outbox": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Process Outbox",
+        "description": "Drain due invoice jobs now (useful in tests / when no worker runs in-process).",
+        "operationId": "process_outbox_admin_process_outbox_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Process Outbox Admin Process Outbox Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ContractCreate": {
+        "properties": {
+          "lead_id": {
+            "type": "integer",
+            "title": "Lead Id",
+            "examples": [
+              1
+            ]
+          },
+          "customer_name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Customer Name",
+            "examples": [
+              "John Tan"
+            ]
+          },
+          "contract_title": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Contract Title",
+            "examples": [
+              "Service Package A"
+            ]
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              }
+            ],
+            "title": "Amount",
+            "examples": [
+              50000
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency",
+            "examples": [
+              "MYR"
+            ]
+          },
+          "customer_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lead_id",
+          "customer_name",
+          "contract_title",
+          "amount",
+          "currency"
+        ],
+        "title": "ContractCreate"
+      },
+      "ContractResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "lead_id": {
+            "type": "integer",
+            "title": "Lead Id"
+          },
+          "customer_id": {
+            "type": "integer",
+            "title": "Customer Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ContractStatus"
+          },
+          "signature_status": {
+            "$ref": "#/components/schemas/SignatureStatus"
+          },
+          "invoice_status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          },
+          "payment_status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "erpnext_invoice_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erpnext Invoice Id"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          },
+          "paid_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Amount"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "lead_id",
+          "customer_id",
+          "title",
+          "amount",
+          "currency",
+          "status",
+          "signature_status",
+          "invoice_status",
+          "payment_status",
+          "erpnext_invoice_id",
+          "signed_at",
+          "paid_amount",
+          "paid_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ContractResponse"
+      },
+      "ContractStatus": {
+        "type": "string",
+        "enum": [
+          "DRAFT",
+          "SIGNED",
+          "INVOICED",
+          "PAID"
+        ],
+        "title": "ContractStatus"
+      },
+      "CreatePaymentResponse": {
+        "properties": {
+          "intent_id": {
+            "type": "string",
+            "title": "Intent Id"
+          },
+          "payment_url": {
+            "type": "string",
+            "title": "Payment Url"
+          },
+          "provider_event_id": {
+            "type": "string",
+            "title": "Provider Event Id"
+          },
+          "contract": {
+            "$ref": "#/components/schemas/ContractResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "intent_id",
+          "payment_url",
+          "provider_event_id",
+          "contract"
+        ],
+        "title": "CreatePaymentResponse"
+      },
+      "EsignatureWebhook": {
+        "properties": {
+          "contract_id": {
+            "type": "integer",
+            "title": "Contract Id",
+            "examples": [
+              1
+            ]
+          },
+          "signature_status": {
+            "$ref": "#/components/schemas/SignatureStatus",
+            "examples": [
+              "SIGNED"
+            ]
+          },
+          "provider_event_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Provider Event Id",
+            "examples": [
+              "esign_event_001"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "contract_id",
+          "signature_status",
+          "provider_event_id"
+        ],
+        "title": "EsignatureWebhook"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "erpnext_mode": {
+            "type": "string",
+            "title": "Erpnext Mode"
+          },
+          "erpnext_reachable": {
+            "type": "boolean",
+            "title": "Erpnext Reachable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "erpnext_mode",
+          "erpnext_reachable"
+        ],
+        "title": "HealthResponse"
+      },
+      "InvoiceStatus": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "PENDING",
+          "CREATED",
+          "FAILED"
+        ],
+        "title": "InvoiceStatus",
+        "description": "ERPNext Sales Invoice side-effect status.\n\nNONE: not attempted \u00b7 PENDING: queued/in-flight \u00b7 CREATED: id stored back \u00b7\nFAILED: retries exhausted, awaiting manual retry."
+      },
+      "LeadCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name",
+            "examples": [
+              "John Tan"
+            ]
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "examples": [
+              "john@example.com"
+            ]
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "examples": [
+              "+60123456789"
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "examples": [
+              "website"
+            ]
+          },
+          "assigned_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned To",
+            "examples": [
+              "salesperson_1"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "LeadCreate"
+      },
+      "LeadResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "assigned_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned To"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/LeadStage"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "source",
+          "assigned_to",
+          "stage",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "LeadResponse"
+      },
+      "LeadStage": {
+        "type": "string",
+        "enum": [
+          "NEW",
+          "CONTACTED",
+          "QUALIFIED",
+          "NEGOTIATION",
+          "CONTRACT_CREATED",
+          "SIGNED",
+          "INVOICED",
+          "PAID"
+        ],
+        "title": "LeadStage",
+        "description": "Sales pipeline stage.\n\nNEW..NEGOTIATION are set by sales users; CONTRACT_CREATED..PAID are advanced\nautomatically as the linked contract moves through its lifecycle."
+      },
+      "LeadStageUpdate": {
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/LeadStage",
+            "examples": [
+              "NEGOTIATION"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage"
+        ],
+        "title": "LeadStageUpdate"
+      },
+      "PaymentStatus": {
+        "type": "string",
+        "enum": [
+          "UNPAID",
+          "PAID"
+        ],
+        "title": "PaymentStatus"
+      },
+      "PaymentWebhook": {
+        "properties": {
+          "contract_id": {
+            "type": "integer",
+            "title": "Contract Id",
+            "examples": [
+              1
+            ]
+          },
+          "payment_status": {
+            "$ref": "#/components/schemas/PaymentStatus",
+            "examples": [
+              "PAID"
+            ]
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount",
+            "examples": [
+              50000
+            ]
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency",
+            "examples": [
+              "MYR"
+            ]
+          },
+          "provider_event_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Provider Event Id",
+            "examples": [
+              "payment_event_001"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "contract_id",
+          "payment_status",
+          "provider_event_id"
+        ],
+        "title": "PaymentWebhook"
+      },
+      "ReconcileResponse": {
+        "properties": {
+          "scanned": {
+            "type": "integer",
+            "title": "Scanned"
+          },
+          "recovered_invoices": {
+            "type": "integer",
+            "title": "Recovered Invoices"
+          },
+          "requeued_jobs": {
+            "type": "integer",
+            "title": "Requeued Jobs"
+          },
+          "payments_synced": {
+            "type": "integer",
+            "title": "Payments Synced"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scanned",
+          "recovered_invoices",
+          "requeued_jobs",
+          "payments_synced",
+          "errors"
+        ],
+        "title": "ReconcileResponse"
+      },
+      "SendForSignatureResponse": {
+        "properties": {
+          "envelope_id": {
+            "type": "string",
+            "title": "Envelope Id"
+          },
+          "signing_url": {
+            "type": "string",
+            "title": "Signing Url"
+          },
+          "provider_event_id": {
+            "type": "string",
+            "title": "Provider Event Id"
+          },
+          "contract": {
+            "$ref": "#/components/schemas/ContractResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "envelope_id",
+          "signing_url",
+          "provider_event_id",
+          "contract"
+        ],
+        "title": "SendForSignatureResponse"
+      },
+      "SignatureStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "SENT",
+          "SIGNED",
+          "DECLINED"
+        ],
+        "title": "SignatureStatus"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

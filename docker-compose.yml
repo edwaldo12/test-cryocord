@@ -1,0 +1,98 @@
+# CRM → ERPNext — full stack in Docker.
+#
+#   docker compose up --build
+#
+# Runs Postgres + the FastAPI API + a dedicated outbox/reconcile worker + the
+# Next.js frontend. ERPNext defaults to the in-memory mock so the stack is
+# runnable out of the box. To integrate a real ERPNext, see README "ERPNext
+# setup" and the docker-compose.erpnext.yml overlay.
+#
+#   API:      http://localhost:8000        Swagger: http://localhost:8000/docs
+#   Frontend: http://localhost:3000
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: crm
+      POSTGRES_PASSWORD: crm
+      POSTGRES_DB: crm
+    volumes:
+      - crm_pg:/var/lib/postgresql/data
+    ports:
+      # Host 5433 -> container 5432 (5432 is often taken by a local Postgres).
+      # The app reaches Postgres over the compose network at db:5432 regardless.
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crm"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://crm:crm@db:5432/crm
+      ERPNEXT_MODE: ${ERPNEXT_MODE:-mock}
+      ERPNEXT_URL: ${ERPNEXT_URL:-http://erpnext:8080}
+      ERPNEXT_API_KEY: ${ERPNEXT_API_KEY:-}
+      ERPNEXT_API_SECRET: ${ERPNEXT_API_SECRET:-}
+      ERPNEXT_COMPANY: ${ERPNEXT_COMPANY:-My Company}
+      RUN_WORKER_IN_PROCESS: "false"
+      # Use the standalone mock provider server (real HTTP webhook round-trip).
+      ESIGN_PROVIDER_URL: http://mock-providers:9100
+      PAYMENT_GATEWAY_URL: http://mock-providers:9100
+      CRM_PUBLIC_URL: http://backend:8000
+    depends_on:
+      db:
+        condition: service_healthy
+      mock-providers:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" || exit 1
+      interval: 8s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  worker:
+    build: ./backend
+    command: ["uv", "run", "python", "-m", "app.infrastructure.worker.runner"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://crm:crm@db:5432/crm
+      ERPNEXT_MODE: ${ERPNEXT_MODE:-mock}
+      ERPNEXT_URL: ${ERPNEXT_URL:-http://erpnext:8080}
+      ERPNEXT_API_KEY: ${ERPNEXT_API_KEY:-}
+      ERPNEXT_API_SECRET: ${ERPNEXT_API_SECRET:-}
+      ERPNEXT_COMPANY: ${ERPNEXT_COMPANY:-My Company}
+    depends_on:
+      db:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+
+  mock-providers:
+    build: ./mock-providers
+    environment:
+      CALLBACK_DELAY_SECONDS: "0.5"
+    ports:
+      - "9100:9100"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+
+volumes:
+  crm_pg:

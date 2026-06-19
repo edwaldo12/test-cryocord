@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.db
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Env & secrets
+.env
+.env.local
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# assessment brief (not part of the solution)
+Full-stack Engineer Candidate Assessment Task.pdf
+
+# Playwright
+frontend/.playwright-mcp/
+frontend/test-results/
+frontend/playwright-report/
+.playwright-mcp/

@@ -1,0 +1,140 @@
+{
+  "info": {
+    "name": "CRM → ERPNext Integration",
+    "description": "Lead → Contract → E-signature → ERPNext Sales Invoice → Payment. Set {{baseUrl}} (default http://localhost:8000). After creating a lead/contract, set {{leadId}} / {{contractId}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "leadId", "value": "1" },
+    { "key": "contractId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Leads",
+      "item": [
+        {
+          "name": "Create lead",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/leads",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Tan\",\n  \"email\": \"john@example.com\",\n  \"phone\": \"+60123456789\",\n  \"source\": \"website\",\n  \"assigned_to\": \"salesperson_1\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List leads",
+          "request": { "method": "GET", "url": "{{baseUrl}}/leads" }
+        },
+        {
+          "name": "Get lead",
+          "request": { "method": "GET", "url": "{{baseUrl}}/leads/{{leadId}}" }
+        },
+        {
+          "name": "Update lead stage",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/leads/{{leadId}}/stage",
+            "body": { "mode": "raw", "raw": "{\n  \"stage\": \"NEGOTIATION\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contracts",
+      "item": [
+        {
+          "name": "Create contract",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/contracts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lead_id\": {{leadId}},\n  \"customer_name\": \"John Tan\",\n  \"contract_title\": \"Service Package A\",\n  \"amount\": 50000,\n  \"currency\": \"MYR\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get contract",
+          "request": { "method": "GET", "url": "{{baseUrl}}/contracts/{{contractId}}" }
+        },
+        {
+          "name": "List contracts",
+          "request": { "method": "GET", "url": "{{baseUrl}}/contracts" }
+        },
+        {
+          "name": "Sign contract (manual)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/contracts/{{contractId}}/sign" }
+        },
+        {
+          "name": "Retry invoice (after FAILED)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/contracts/{{contractId}}/retry-invoice" }
+        }
+      ]
+    },
+    {
+      "name": "Provider sandboxes (mock)",
+      "item": [
+        {
+          "name": "Send for e-signature (mock provider)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/contracts/{{contractId}}/send-for-signature" }
+        },
+        {
+          "name": "Create payment (mock gateway)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/contracts/{{contractId}}/create-payment" }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "E-signature webhook",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/webhooks/esignature",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contract_id\": {{contractId}},\n  \"signature_status\": \"SIGNED\",\n  \"provider_event_id\": \"esign_event_001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Payment webhook",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/webhooks/payment",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contract_id\": {{contractId}},\n  \"payment_status\": \"PAID\",\n  \"amount\": 50000,\n  \"currency\": \"MYR\",\n  \"provider_event_id\": \"payment_event_001\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / ops",
+      "item": [
+        {
+          "name": "Health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "Process invoice outbox",
+          "request": { "method": "POST", "url": "{{baseUrl}}/admin/process-outbox" }
+        },
+        {
+          "name": "Reconcile with ERPNext",
+          "request": { "method": "POST", "url": "{{baseUrl}}/admin/reconcile" }
+        }
+      ]
+    }
+  ]
+}
