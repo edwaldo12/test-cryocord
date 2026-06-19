@@ -33,6 +33,12 @@ event is delivered twice.
 |---|---|
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Contract detail](docs/screenshots/contract-detail.png) |
 
+**Real ERPNext** — the Sales Invoice the CRM created, shown in ERPNext's own desk
+(`ACC-SINV-2026-00001`, customer *Real ERPNext Co*, item *CRM Service: Service
+Package A*, RM 50,000.00, submitted):
+
+![ERPNext Sales Invoice](docs/screenshots/erpnext-invoice.png)
+
 ---
 
 ## 1. Quick start (Docker — everything in containers)
